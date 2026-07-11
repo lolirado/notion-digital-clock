@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thai Digital Clock</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: #ffffff;
+      --surface: #f9f8f7;
+      --text: #2c2c2b;
+      --muted: #7d7a75;
+      --border: #e6e5e3;
+      --accent: #2783de;
+      --accent-soft: #e5f2fc;
+      --shadow: 0 1px 2px rgba(0,0,0,.05), 0 14px 30px rgba(39,131,222,.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #191919;
+        --surface: #202020;
+        --text: #ffffff;
+        --muted: rgba(255,255,255,.65);
+        --border: rgba(255,255,255,.20);
+        --accent: #5e9fe8;
+        --accent-soft: rgba(94,159,232,.12);
+        --shadow: 0 1px 2px rgba(0,0,0,.25), 0 16px 34px rgba(0,0,0,.28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      min-height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Arial, sans-serif;
+      background: transparent;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: grid;
+      place-items: stretch;
+      padding: clamp(10px, 3cqw, 18px);
+      container-type: inline-size;
+    }
+
+    .clock-card {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: clamp(16px, 4cqw, 24px);
+      background:
+        radial-gradient(circle at 16% 10%, var(--accent-soft), transparent 42%),
+        linear-gradient(145deg, var(--canvas), var(--surface));
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 7cqw, 44px);
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .clock-card::after {
+      content: "";
+      position: absolute;
+      right: clamp(-86px, -13cqw, -48px);
+      bottom: clamp(-104px, -14cqw, -58px);
+      width: clamp(130px, 36cqw, 220px);
+      height: clamp(130px, 36cqw, 220px);
+      border-radius: 999px;
+      border: clamp(18px, 5cqw, 34px) solid var(--accent-soft);
+      opacity: .8;
+      z-index: -1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      color: var(--muted);
+      font-size: clamp(13px, 3.8cqw, 16px);
+      font-weight: 650;
+      letter-spacing: .02em;
+      margin-bottom: clamp(10px, 3cqw, 12px);
+      white-space: nowrap;
+    }
+
+    .pulse {
+      flex: 0 0 auto;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 7px var(--accent-soft);
+    }
+
+    .time {
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: clamp(6px, 3cqw, 16px);
+      min-width: 0;
+      line-height: .95;
+      color: var(--text);
+    }
+
+    .time #hm {
+      min-width: 0;
+      font-size: clamp(44px, 18cqw, 116px);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      white-space: nowrap;
+    }
+
+    .seconds {
+      flex: 0 0 auto;
+      font-size: clamp(18px, 6.2cqw, 40px);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--muted);
+      transform: translateY(-0.08em);
+    }
+
+    .date-row {
+      margin-top: clamp(12px, 4cqw, 22px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .thai-date {
+      min-width: 0;
+      font-size: clamp(17px, 5.2cqw, 30px);
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .timezone {
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 70%, transparent);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: clamp(12px, 3.4cqw, 14px);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    @container (max-width: 360px) {
+      body { padding: 10px; }
+      .clock-card { padding: 18px; }
+      .time { gap: 6px; }
+      .date-row { display: block; }
+      .timezone { display: none; }
+    }
+
+    @container (max-width: 260px) {
+      .eyebrow { font-size: 12px; white-space: normal; }
+      .pulse { width: 8px; height: 8px; box-shadow: 0 0 0 5px var(--accent-soft); }
+      .time #hm { font-size: clamp(36px, 21cqw, 52px); }
+      .seconds { font-size: clamp(15px, 7cqw, 20px); }
+      .thai-date { font-size: 15px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse { animation: breathe 2s ease-in-out infinite; }
+      @keyframes breathe {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(.78); opacity: .75; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="clock-card" aria-label="นาฬิกาดิจิทัลภาษาไทย">
+    <div class="eyebrow"><span class="pulse" aria-hidden="true"></span><span>Asia/Bangkok · GMT+7</span></div>
+    <div class="time" id="time" aria-live="polite"><span id="hm">--:--</span><span class="seconds" id="seconds">--</span></div>
+    <div class="date-row">
+      <div class="thai-date" id="date">--/--/----</div>
+    </div>
+  </main>
+
+  <script>
+    const timeEl = document.getElementById('time');
+    const hmEl = document.getElementById('hm');
+    const secondsEl = document.getElementById('seconds');
+    const dateEl = document.getElementById('date');
+    const thaiDays = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+
+    function getBangkokParts() {
+      const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok',
+        year: 'numeric', month: 'numeric', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false, weekday: 'short'
+      });
+      const parts = Object.fromEntries(formatter.formatToParts(new Date()).map(part => [part.type, part.value]));
+      const weekdayIndex = new Date(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(new Date())).getDay();
+      return {
+        day: Number(parts.day),
+        month: Number(parts.month),
+        yearBE: Number(parts.year) + 543,
+        hour: parts.hour === '24' ? '00' : parts.hour,
+        minute: parts.minute,
+        second: parts.second,
+        weekdayIndex
+      };
+    }
+
+    function updateClock() {
+      const now = getBangkokParts();
+      hmEl.textContent = `${now.hour}:${now.minute}`;
+      secondsEl.textContent = now.second;
+      timeEl.setAttribute('aria-label', `${now.hour}:${now.minute}:${now.second}`);
+      dateEl.textContent = `${thaiDays[now.weekdayIndex]} · ${now.day}/${now.month}/${now.yearBE}`;
+      dateEl.setAttribute('aria-label', `${thaiDays[now.weekdayIndex]} วันที่ ${now.day}/${now.month}/${now.yearBE}`);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
